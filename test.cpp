@@ -17,6 +17,38 @@
 #include <chrono>
 #include <thread>
 
+#include <iconv.h>
+#include <cstring>
+#include <cstdlib>
+
+std::string utf8_to_iso8859_9(const std::string &utf8)
+{
+    iconv_t cd = iconv_open("ISO-8859-9", "UTF-8");
+    if (cd == (iconv_t)-1) {
+        throw std::runtime_error("iconv_open failed");
+    }
+
+    size_t inBytes = utf8.size();
+    size_t outBytes = inBytes * 2; // allocate more than enough
+    std::string out(outBytes, '\0');
+
+    char *inBuf = const_cast<char*>(utf8.c_str());
+    char *outBuf = &out[0];
+
+    size_t inLeft = inBytes;
+    size_t outLeft = outBytes;
+
+    if (iconv(cd, &inBuf, &inLeft, &outBuf, &outLeft) == (size_t)-1) {
+        iconv_close(cd);
+        throw std::runtime_error("iconv conversion failed");
+    }
+
+    iconv_close(cd);
+
+    out.resize(outBytes - outLeft); // trim
+    return out;
+}
+
 
 /**
  * @brief Callback function to handle serial data received from the fiscal device.
@@ -55,10 +87,10 @@ void setDeviceStateCallbackTest(bool state, std::string deviceId) {
  */
 void sendBasketTest(ConnectionWrapper* communication, int activeDevice) {
     if (activeDevice == 0) { // X30TR
-        int basketResult = sendBasket(communication , "{\n  \"basketID\": \"a123ca24-ca2c-401c-8134-f0de2ec25c25\",\n  \"documentType\": 9008,\n  \"customerInfo\": {\n    \"taxID\": \"11111111111\"\n  },\n  \"items\": [\n    {\n      \"name\": \"LA\",\n      \"price\": 1000,\n      \"quantity\": 1000,\n      \"sectionNo\": 2,\n      \"taxPercent\": 2000,\n      \"type\": 0\n    }\n  ],\n  \"taxFreeAmount\": 5000,\n  \"paymentItems\": [\n    {\n      \"amount\": 6000,\n      \"description\": \"Cash\",\n      \"type\": 1\n    }\n  ]\n}");
+        int basketResult = sendBasket(communication , "{\n  \"basketID\": \"a123ca24-ca2c-401c-8134-f0de2ec25c25\",\n  \"documentType\": 9008,\n  \"customerInfo\": {\n    \"taxID\": \"11111111111\"\n  },\n  \"items\": [\n    {\n      \"name\": \"�LA�\",\n      \"price\": 1000,\n      \"quantity\": 1000,\n      \"sectionNo\": 2,\n      \"taxPercent\": 2000,\n      \"type\": 0\n    }\n  ],\n  \"taxFreeAmount\": 5000,\n  \"paymentItems\": [\n    {\n      \"amount\": 6000,\n      \"description\": \"Cash\",\n      \"type\": 1\n    }\n  ]\n}");
         std::cout << "basketResult: " << basketResult << std::endl;;
     } else if (activeDevice == 1) { // 300TR
-        int basketResult = sendBasket(communication , "{\n  \"basketID\": \"a123ca24-ca2c-401c-8134-f0de2ec25c25\",\n  \"documentType\": 0,\n  \"customerInfo\": {\n    \"taxID\": \"11111111111\"\n  },\n  \"items\": [\n    {\n      \"name\": \"LA\",\n      \"price\": 1000,\n      \"quantity\": 1000,\n      \"sectionNo\": 1,\n      \"taxPercent\": 1000,\n      \"type\": 0\n    }\n  ],\n  \"taxFreeAmount\": 5000\n}");
+        int basketResult = sendBasket(communication , "{\n  \"basketID\": \"a123ca24-ca2c-401c-8134-f0de2ec25c25\",\n  \"documentType\": 0,\n  \"customerInfo\": {\n    \"taxID\": \"11111111111\"\n  },\n  \"items\": [\n    {\n      \"name\": \"�LA�\",\n      \"price\": 1000,\n      \"quantity\": 1000,\n      \"sectionNo\": 1,\n      \"taxPercent\": 1000,\n      \"type\": 0\n    }\n  ],\n  \"taxFreeAmount\": 5000\n}");
         std::cout << "basketResult: " << basketResult << std::endl;;
     }
 }

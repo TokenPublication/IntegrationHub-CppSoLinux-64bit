@@ -140,6 +140,7 @@ void threadHandle() {
         std::cout << "1: Send Example Basket" << std::endl;
         std::cout << "2: Send Example Payment" << std::endl;
         std::cout << "3: Get Fiscal Info" << std::endl;
+        std::cout << "4: Delete Communication" << std::endl;
 
         int input;
         std::cin >> input;
@@ -158,6 +159,9 @@ void threadHandle() {
             case 3: // Get Fiscal Info
                 getFiscalInfoTest(communication);
                 break;
+            case 4:
+                deleteCommunication(communication);
+                return;
             default:
                 break;
         }

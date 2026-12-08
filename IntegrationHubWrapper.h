@@ -88,7 +88,7 @@ extern "C" int sendPayment(ConnectionWrapper* ptr, std::string jsonData);
  * @param jsonData A JSON string representing the action data.
  * @return An integer status code indicating the result of the operation.
  */
-extern "C" int sendPayment(ConnectionWrapper* ptr, std::string jsonData);
+extern "C" int sendAction(ConnectionWrapper* ptr, std::string jsonData);
 
 /**
  * @brief Retrieves fiscal information from the device.
